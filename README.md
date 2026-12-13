@@ -78,7 +78,7 @@ Testlerin içinden `cikti` (ekrana yazılanlar), `kod` (yazılan kaynak kod), `y
 
 ## Yayına alma
 
-1. Değişiklikleri `frontend/` klasöründe yap.
+1. Değişiklikleri `frontend/` klasöründe yap. Tarayıcı önbelleği yüzünden eski sürüm görünmesin diye `index.html` ve `runner.js` içindeki `?v=` numarasını bir artır.
 2. `docs/` klasörüne kopyala: Windows'ta `.\scripts\sync-docs.ps1`, macOS/Linux'ta `rm -rf docs/* && cp -r frontend/. docs/`
 3. `main` dalına gönder. GitHub Pages `main` → `/docs` kaynağından otomatik yayınlar.
 
