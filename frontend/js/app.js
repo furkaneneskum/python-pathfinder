@@ -112,15 +112,19 @@ function topbar() {
             <div class="menu-panel" role="menu">
               <div class="menu-head"><b>${escapeHtml(p.name)}</b><span>${Store.rank().title} · Seviye ${Store.rank().level}</span></div>
               <button role="menuitem" data-act="theme">${currentTheme() === "dark" ? "Açık tema" : "Koyu tema"}</button>
-              <button role="menuitem" data-act="switch">Profil değiştir</button>
               <button role="menuitem" data-act="reset">İlerlemeyi sıfırla</button>
               <button role="menuitem" data-act="delete" class="danger">Profili sil</button>
             </div>
           </div>
+          <button class="btn btn-ghost btn-sm logout" data-logout>Çıkış</button>
         </div>
       </div>
     </header>`);
 
+  bar.querySelector("[data-logout]").addEventListener("click", () => {
+    Store.signOut();
+    go("#/");
+  });
   const btn = bar.querySelector(".avatar");
   const panel = bar.querySelector(".menu-panel");
   btn.addEventListener("click", (e) => {
@@ -133,9 +137,6 @@ function topbar() {
     if (act === "theme") {
       setTheme(currentTheme() === "dark" ? "light" : "dark");
       render();
-    } else if (act === "switch") {
-      Store.signOut();
-      go("#/");
     } else if (act === "reset") {
       if (confirm("Tüm ilerlemen, XP'n ve kayıtlı kodların silinecek. Emin misin?")) {
         Store.resetProgress();
@@ -196,7 +197,7 @@ function pythonStatus() {
   const el = h(`<span class="py-status"></span>`);
   const off = runner.onState((s) => {
     el.dataset.state = s;
-    el.textContent = { idle: "", loading: "Python hazırlanıyor…", ready: "Python hazır", error: "Python yüklenemedi" }[s];
+    el.textContent = { idle: "", loading: "Python hazırlanıyor…", ready: "", error: "Python yüklenemedi" }[s];
   });
   screenCleanups.push(off); // ekran değişince dinlemeyi bırakmak için
   return el;
@@ -371,7 +372,7 @@ function renderLanding() {
         <div class="hero-copy">
           <p class="eyebrow">Sıfırdan Python · ${LESSON_INDEX.length} ders · ${COURSE.length} bölüm görevi</p>
           <h1><span class="nowrap">Python'u adım adım,</span><br><span class="hl">yazarak</span> öğren.</h1>
-          <p class="lead">Kısa dersler, tarayıcında çalışan gerçek Python ve her adımda küçük bir ödül. Kurulum yok, hesap yok.</p>
+          <p class="lead">Kısa dersler, gerçek kod. Kurulum yok.</p>
 
           <div class="signin">
             ${
@@ -397,10 +398,6 @@ function renderLanding() {
                 <input id="name" name="name" maxlength="24" autocomplete="given-name" placeholder="Örneğin Ece" required>
                 <button class="btn btn-primary" type="submit">Başla ${ICON.arrow}</button>
               </div>
-              <div class="swatches" role="radiogroup" aria-label="Profil rengi">
-                ${PROFILE_COLORS.map((c, i) => `<button type="button" class="swatch ${i === 0 ? "is-on" : ""}" style="--c:${c}" data-color="${c}" role="radio" aria-checked="${i === 0}" aria-label="Renk ${i + 1}"></button>`).join("")}
-              </div>
-              <p class="signin-note">İlerlemen bu tarayıcıda saklanır.</p>
             </form>
             ${profiles.length ? `<button class="btn btn-link" data-new>+ Yeni profil oluştur</button>` : ""}
           </div>
@@ -415,14 +412,9 @@ function renderLanding() {
         </div>
       </section>
 
-      <section class="how">
-        <div class="how-item"><span class="how-n">01</span><h3>Oku ve çalıştır</h3><p>Her ders birkaç kısa adımdan oluşur. Örnekleri değiştirip hemen sonucunu görürsün.</p></div>
-        <div class="how-item"><span class="how-n">02</span><h3>Kendin yaz</h3><p>Ders sonunda bir alıştırma var. Kodun otomatik testlerle kontrol edilir.</p></div>
-        <div class="how-item"><span class="how-n">03</span><h3>İlerle</h3><p>XP topla, serini koru. Her bölüm bir görevle biter, görev bir sonraki bölümü açar.</p></div>
-      </section>
 
       <section class="syllabus">
-        <div class="section-head"><h2>Müfredat</h2><span>Toplam yaklaşık ${Math.round(totalMin / 60 * 10) / 10} saat</span></div>
+        <div class="section-head"><h2>Neler öğreneceksin</h2><span>${Math.round(totalMin / 60 * 10) / 10} saat</span></div>
         <ol class="syllabus-grid">
           ${COURSE.map(
             (u, i) => `<li class="syllabus-unit">
@@ -453,16 +445,8 @@ function renderLanding() {
     e.target.hidden = true;
     form.querySelector("input").focus();
   });
-  let color = PROFILE_COLORS[0];
-  page.querySelectorAll(".swatch").forEach((s) =>
-    s.addEventListener("click", () => {
-      page.querySelectorAll(".swatch").forEach((x) => {
-        x.classList.toggle("is-on", x === s);
-        x.setAttribute("aria-checked", x === s);
-      });
-      color = s.dataset.color;
-    })
-  );
+  // Renk otomatik verilir: her yeni profil sıradaki rengi alır.
+  const color = PROFILE_COLORS[profiles.length % PROFILE_COLORS.length];
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     const name = form.name.value.trim();
@@ -520,38 +504,18 @@ function greeting() {
   return "İyi akşamlar";
 }
 
-function activityGrid(p) {
-  // Son 15 haftayı (105 gün) pazartesiden başlayan sütunlar halinde çizer.
-  const weeks = 15;
-  const today = new Date();
-  const dow = (today.getDay() + 6) % 7; // pazartesi = 0
-  const start = new Date(today);
-  start.setDate(today.getDate() - dow - (weeks - 1) * 7);
-  let cells = "";
-  for (let i = 0; i < weeks * 7; i++) {
-    const d = new Date(start);
-    d.setDate(start.getDate() + i);
-    const key = todayKey(d);
-    const n = p.activity[key] || 0;
-    const lvl = d > today ? -1 : n === 0 ? 0 : n < 3 ? 1 : n < 7 ? 2 : 3;
-    cells += `<span class="cell" data-l="${lvl}" title="${key}: ${n} etkinlik"></span>`;
-  }
-  return `<div class="activity" style="--weeks:${weeks}">${cells}</div>`;
-}
-
 function renderHome() {
   const p = Store.current();
   const next = Store.nextStep();
   const t = Store.totals();
   const rank = Store.rank();
-  const streak = Store.liveStreak();
 
   let nextCard;
   if (!next) {
     nextCard = `<div class="next next-done">
       <span class="next-label">Tebrikler</span>
       <h2>Tüm yolu bitirdin.</h2>
-      <p>Derslere istediğin zaman geri dönebilir, serbest editörde kendi kodlarını deneyebilirsin.</p>
+
       <a class="btn btn-primary" href="#/editor">Editörü aç ${ICON.arrow}</a>
     </div>`;
   } else if (next.kind === "lesson") {
@@ -559,14 +523,14 @@ function renderHome() {
     nextCard = `<a class="next" href="#/ders/${next.lesson.id}">
       <span class="next-label">${started ? "Kaldığın yer" : t.lessonsDone === 0 ? "İlk ders" : "Sıradaki ders"} · ${pad(next.unitIndex + 1)} ${next.unit.title}</span>
       <h2>${next.lesson.title}</h2>
-      <p>${next.lesson.summary} · ${next.lesson.minutes} dk</p>
+      <p>${next.lesson.minutes} dk</p>
       <span class="btn btn-primary">${started ? "Devam et" : "Başla"} ${ICON.arrow}</span>
     </a>`;
   } else {
     nextCard = `<a class="next next-challenge" href="#/gorev/${next.unit.id}">
       <span class="next-label">Bölüm görevi · ${pad(next.unitIndex + 1)} ${next.unit.title}</span>
       <h2>${next.unit.challenge.title}</h2>
-      <p>Bölümde öğrendiklerini tek bir problemde birleştir. Çözünce sonraki bölüm açılır.</p>
+      <p>+${XP.challenge} XP</p>
       <span class="btn btn-primary">Göreve başla ${ICON.arrow}</span>
     </a>`;
   }
@@ -584,7 +548,7 @@ function renderHome() {
         const tag = open ? "a" : "div";
         return `<${tag} class="step-row" data-state="${state}" ${open ? `href="#/ders/${lesson.id}"` : ""}>
           <span class="step-mark">${mark}</span>
-          <span class="step-text"><b>${lesson.title}</b><small>${lesson.summary}</small></span>
+          <span class="step-text"><b>${lesson.title}</b></span>
           <span class="step-meta">${current ? "Sıradaki" : `${lesson.minutes} dk`}</span>
         </${tag}>`;
       })
@@ -596,14 +560,14 @@ function renderHome() {
     return `<section class="unit" data-done="${unitDone}">
       <header class="unit-head">
         <span class="unit-n">${pad(u + 1)}</span>
-        <div><h3>${unit.title}</h3><p>${unit.summary}</p></div>
+        <div><h3>${unit.title}</h3></div>
         <span class="unit-count">${doneCount}/${unit.lessons.length}</span>
       </header>
       <div class="unit-steps">
         ${rows}
         <${chTag} class="step-row step-challenge" data-state="${chState}" ${chOpen ? `href="#/gorev/${unit.id}"` : ""}>
           <span class="step-mark">${unitDone ? ICON.check : chOpen ? ICON.flag : ICON.lock}</span>
-          <span class="step-text"><b>${unit.challenge.title}</b><small>Bölüm görevi · +${XP.challenge} XP</small></span>
+          <span class="step-text"><b>${unit.challenge.title}</b><small>Bölüm görevi</small></span>
           <span class="step-meta">${chCurrent ? "Sıradaki" : ""}</span>
         </${chTag}>
       </div>
@@ -625,16 +589,8 @@ function renderHome() {
         </div>
 
         <div class="panel stats">
-          <div class="stat"><span class="stat-icon ${streak ? "is-hot" : ""}">${ICON.flame}</span><b>${streak}</b><small>günlük seri</small></div>
-          <div class="stat"><span class="stat-icon">${ICON.bolt}</span><b>${p.xp}</b><small>toplam XP</small></div>
           <div class="stat"><b>${t.lessonsDone}<span>/${t.lessonsTotal}</span></b><small>ders</small></div>
           <div class="stat"><b>${t.challengesDone}<span>/${t.challengesTotal}</span></b><small>görev</small></div>
-        </div>
-
-        <div class="panel panel-activity">
-          <div class="panel-title">Son 15 hafta</div>
-          ${activityGrid(p)}
-          <div class="activity-legend"><span>Az</span><i data-l="0"></i><i data-l="1"></i><i data-l="2"></i><i data-l="3"></i><span>Çok</span></div>
         </div>
       </aside>
 
@@ -680,7 +636,7 @@ function renderLesson(id) {
         <div class="block-head"><span class="block-tag">Alıştırma</span><span class="block-meta"></span></div>
       </section>
       <section class="block block-quiz" hidden>
-        <div class="block-head"><span class="block-tag">Kendini test et</span><span class="block-meta">İlk denemede doğru cevap +${XP.quiz} XP</span></div>
+        <div class="block-head"><span class="block-tag">Kendini test et</span><span class="block-meta"></span></div>
         <div class="quiz"></div>
       </section>
       <section class="finish" hidden></section>

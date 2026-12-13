@@ -13,8 +13,8 @@ Python'u sıfırdan, adım adım ve yazarak öğrenmek için hazırlanmış bir 
 - **Otomatik kontrol edilen alıştırmalar:** Yazılan kod, arka planda Python testleriyle farklı değerler denenerek kontrol ediliyor. Sadece çıktıyı ezberleyip yazmak yetmiyor.
 - **Kısa testler:** Her dersin sonunda 3 soru ve açıklamaları.
 - **Bölüm görevleri:** Her bölüm bir problemle bitiyor (FizzBuzz, şifre gücü, kütüphane sınıfı…). Görevi çözmek sonraki bölümü açıyor.
-- **XP, unvan ve günlük seri:** Çaylak'tan Pythonista'ya beş unvan ve son 15 haftanın çalışma haritası.
-- **Profiller:** Aynı tarayıcıda birden fazla kişi kendi ilerlemesiyle çalışabiliyor.
+- **XP, unvan ve günlük seri:** Çaylak'tan Pythonista'ya beş unvan.
+- **Profiller:** Sadece adla giriş yapılıyor; aynı tarayıcıda birden fazla kişi kendi ilerlemesiyle çalışabiliyor.
 - **Serbest editör, açık/koyu tema ve mobil uyumlu görünüm.**
 
 | Ana sayfa | Ders |
