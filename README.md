@@ -1,210 +1,87 @@
 # Python Pathfinder
 
-**Tamamen tarayıcıda çalışan, oyunlaştırılmış ve sunucusuz bir Python öğrenme platformu.**
+Python'u sıfırdan, adım adım ve yazarak öğrenmek için hazırlanmış bir web sitesi. Dersler kısa, örnekler tarayıcıda çalışıyor ve her adımda küçük bir ödül var. Kurulum ya da hesap gerekmiyor.
 
-Python Pathfinder, 32 bölümlük bir Python müfredatını interaktif bir merdivene dönüştürür: her bölüm; ders notları, canlı Python kod laboratuvarı, bilgi kartları ve bölüm sonu "boss fight" testi içeren bir basamaktır. İlerleme, XP, günlük seri ve çalışma süresi cihazda saklanır — hesap, sunucu veya kurulum gerekmez.
+**Canlı site:** [furkaneneskum.github.io/python-pathfinder](https://furkaneneskum.github.io/python-pathfinder/)
 
-**Canlı demo:** [furkaneneskum.github.io/python-pathfinder](https://furkaneneskum.github.io/python-pathfinder/)
+![Giriş ekranı](assets/screenshots/01-giris.png)
 
-![Python Pathfinder giriş ekranı](assets/screenshots/01-landing.png)
+## Neler var?
 
----
+- **20 ders, 6 bölüm:** İlk adımlar, karar vermek, döngüler, veri yapıları, fonksiyonlar, hatalar/sınıflar/modüller.
+- **Adım adım dersler:** Her ders 3–4 kısa adımdan oluşuyor. Her adımda değiştirilip çalıştırılabilen bir örnek var.
+- **Otomatik kontrol edilen alıştırmalar:** Yazılan kod, arka planda Python testleriyle farklı değerler denenerek kontrol ediliyor. Sadece çıktıyı ezberleyip yazmak yetmiyor.
+- **Kısa testler:** Her dersin sonunda 3 soru ve açıklamaları.
+- **Bölüm görevleri:** Her bölüm bir problemle bitiyor (FizzBuzz, şifre gücü, kütüphane sınıfı…). Görevi çözmek sonraki bölümü açıyor.
+- **XP, unvan ve günlük seri:** Çaylak'tan Pythonista'ya beş unvan ve son 15 haftanın çalışma haritası.
+- **Profiller:** Aynı tarayıcıda birden fazla kişi kendi ilerlemesiyle çalışabiliyor.
+- **Serbest editör, açık/koyu tema ve mobil uyumlu görünüm.**
 
-## Öne Çıkanlar
-
-- **32 bölümlük öğrenme merdiveni** — temel veri tiplerinden ileri konulara uzanan, sağlı sollu iki şeritli yol haritası.
-- **Tarayıcıda gerçek Python** — kodlar [Pyodide](https://pyodide.org/) (WebAssembly'ye derlenmiş CPython) ile istemci tarafında çalışır.
-- **Oyunlaştırma motoru** — XP, seviyeler, beş geliştirici unvanı, günlük seri, günlük odak hedefi ve 30 günlük aktivite haritası.
-- **Bölüm bazlı çalışma sayacı** — oturumu başlat / durdur / kaydet; kaydedilen dakikalar XP'ye dönüşür.
-- **Geliştirici paneli** — kenarda kompakt bir profil özeti, tek tıkla ekranın ortasında açılan detaylı panel.
-- **Yayında sıfır sunucu** — tüm veriler `localStorage`'da tutulur; site GitHub Pages üzerinde statik dosyalardan oluşur.
-- **İsteğe bağlı FastAPI + SQLite backend** — yerel geliştirme ve API denemeleri için.
-- **Duyarlı siberpunk arayüz** — glassmorphism, 3D eğim efektli kartlar, koyu/açık tema, klavye kısayolları ve mobil düzen.
-
----
-
-## Ekran Turu
-
-### 1. Giriş ve açılış sekansı
-
-Giriş ekranı; müfredat modüllerini ve temel sayıları gösteren bir başlangıç özetini, platformu "başlatan" animasyonlu bir sistem terminaliyle birleştirir. Kullanıcı adını girip sistemi başlatır; isim cihazda saklanır ve arayüzün her yerinde kullanılır.
-
-![Başlangıç özeti ve sistem terminali](assets/screenshots/01-landing.png)
-
-### 2. Ana panel
-
-Giriş yapıldıktan sonra kullanıcı ana panele ulaşır:
-
-- **HUD çubuğu** — günlük seri, seviye, unvan, sonraki seviyeye kalan XP ve genel tamamlanma yüzdesi.
-- **Operatör karşılama paneli** — günün saatine göre selamlama ve sıradaki bölüme götüren *Kaldığın Yerden Devam Et* butonu.
-- **Aktivite haritası** — son 30 günün çalışma süresi, yoğunluğa göre renklendirilmiş.
-- **Geliştirici paneli özeti** — ilerleme halkalı avatar, tamamlanan bölümler, bugünkü çalışma dakikası ve toplam XP.
-
-![HUD, karşılama paneli ve aktivite haritası](assets/screenshots/02-dashboard.png)
-
-### 3. Öğrenme merdiveni
-
-Ürünün kalbi. Bölümler, sağa ve sola inen iki şeritli bir merdiven şeklinde dizilir ve kesik çizgili bir yolla birbirine bağlanır. Her basamakta:
-
-- tamamlama kutucuğu (ilk tamamlamada +100 XP),
-- bölüm numarası ve başlığı,
-- bölüme özel canlı çalışma sayacı,
-- bölüm sonu testini gösteren **Boss** rozeti,
-- bölümün çalışma odasını açan **Akademi** butonu bulunur.
-
-Tamamlanan basamaklar altın renginde parlar; aktif bölüm *Buradasın* etiketiyle işaretlenir.
-
-![Sağlı sollu iki şeritli öğrenme merdiveni](assets/screenshots/03-staircase.png)
-
-### 4. Geliştirici paneli
-
-Kenar çubuğunda yalnızca temel bilgiler kalır. *Geliştirici panelini aç* butonu, ekranın ortasında tam ekrandan biraz küçük bir pencere açar ve ilerlemeyi takip etmek için gereken her şeyi gösterir:
-
-- ilerleme halkalı günlük odak hedefi (15 / 30 / 45 / 60 dakika),
-- seri, seviye ve unvan,
-- sonraki seviyeye XP çubuğu,
-- tek tıkla *Çalışmaya Başla* butonlu **Şu An Buradasın** ve **Sıradaki Hedef** kartları,
-- modül ilerleme listesi, çevrilebilir *Günün Python İpucu* kartı ve son 7 günün aktivite özeti.
-
-![Ortada açılan geliştirici paneli](assets/screenshots/04-dev-panel.png)
-
-### 5. Görev komuta merkezi
-
-Bir bölüm açıldığında komuta merkezi görünür: kayıtlı / oturum / toplam süre dökümlü büyük bir çalışma sayacı (başlat, kaydet, sıfırla) ve öğrenme içeriğine giden dört yol — ders notları, kod laboratuvarı, bilgi kartları ve boss fight.
-
-![Çalışma sayaçlı görev komuta merkezi](assets/screenshots/05-command-center.png)
-
-### 6. Ders notları
-
-Her bölüm, mini makale formatında uzun bir ders içeriğiyle gelir: kavram tanıtımı, problemi modelleme, örnekleri adım adım okuma, sık yapılan hatalar ve gerçek dünya kullanımı; sözdizimi renklendirilmiş kod örnekleriyle. Kullanıcı ayrıca canlı önizlemeli kişisel Markdown notları tutabilir.
-
-![Fonksiyonlar bölümünün ders notları](assets/screenshots/06-lesson-notes.png)
-
-### 7. Canlı kod laboratuvarı
-
-Pyodide ile çalışan, tarayıcı tabanlı bir Python terminali. Kod WebAssembly içinde yerel olarak çalıştırılır — hiçbir şey sunucuya gönderilmez — ve çıktılar (hatalar dahil) terminal panelinde gösterilir.
-
-![Tarayıcıda Python çalıştıran kod laboratuvarı](assets/screenshots/07-code-lab.png)
-
-### 8. Boss fight
-
-Her bölüm, temaya uygun bir "canavara" karşı bir kodlama göreviyle biter. Kullanıcı bir fonksiyon yazar, platform bu fonksiyonu Pyodide'da gizli testlerle sınar. Bölüm testi ilk kez geçildiğinde bölüm tamamlanmış sayılır ve XP kazanılır.
-
-![Boss fight kodlama görevi](assets/screenshots/08-boss-fight.png)
-
-### 9. Mobil görünüm
-
-Küçük ekranlarda merdiven tek ve okunaklı bir sütuna dönüşür, HUD dikey olarak dizilir ve ekranın altında sabit bir *Sıradaki hedef* çubuğu kalır.
-
-<p align="center">
-  <img src="assets/screenshots/09-mobile.png" alt="Öğrenme merdiveninin mobil görünümü" width="320">
-</p>
-
----
-
-## Oyunlaştırma Kuralları
-
-| Eylem | Ödül |
+| Ana sayfa | Ders |
 | --- | --- |
-| Bölümü tamamlamak (ilk kez) | +100 XP |
-| Bölüm testini geçmek (ilk kez) | +100 XP, bölüm tamamlandı olarak işaretlenir |
-| Bilgi kartını "Anladım" ile onaylamak | +10 XP |
-| Çalışma süresini kaydetmek | Dakika başına +10 XP |
-| Seviye atlamak | Her 500 XP'de bir |
+| ![Ana sayfa](assets/screenshots/02-ana-sayfa.png) | ![Ders](assets/screenshots/03-ders.png) |
+| ![Alıştırma](assets/screenshots/04-alistirma.png) | ![Test](assets/screenshots/05-test.png) |
+| ![Serbest editör](assets/screenshots/06-editor.png) | ![Açık tema](assets/screenshots/07-acik-tema.png) |
 
-Geliştirici unvanları yeni avatar efektlerinin kilidini açar:
+![Mobil](assets/screenshots/08-mobil.png)
 
-| XP | Unvan |
-| --- | --- |
-| 0 | Python Çırağı |
-| 500 | Kod Geliştiricisi |
-| 1.500 | Python Uzmanı |
-| 3.000 | Veri Ustası |
-| 5.000 | Full-Stack Yazılımcı |
+## Nasıl çalışıyor?
 
----
+Site tamamen statik ve GitHub Pages üzerinde yayınlanıyor. Sunucu tarafı yok.
 
-## Teknolojiler
-
-| Katman | Teknoloji |
-| --- | --- |
-| Arayüz | HTML5, CSS3 (glassmorphism, 3D dönüşümler, CSS grid), vanilla JavaScript (ES2020+) |
-| Tarayıcıda Python | Pyodide (WebAssembly CPython) |
-| Veri saklama | `localStorage` (sürümlü durum nesnesi) |
-| Kod renklendirme | Prism.js |
-| Yayın | GitHub Pages (statik, `docs/` klasöründen) |
-| İsteğe bağlı backend | Python, FastAPI, SQLite, Uvicorn |
-
----
-
-## Mimari
+- **Python tarayıcıda çalışıyor:** [Pyodide](https://pyodide.org) (WebAssembly'ye derlenmiş CPython) ile. Kod hiçbir yere gönderilmiyor.
+- **Kod ayrı bir Web Worker'da çalışıyor:** Böylece sonsuz döngü sayfayı dondurmuyor; 5 saniyeyi geçen kod durdurulup worker yeniden başlatılıyor.
+- **Testler:** Her alıştırmanın Python ile yazılmış testleri var. Testler kullanıcının kodunu farklı başlangıç değerleriyle yeniden çalıştırabiliyor (örneğin `sicaklik = -5` için de doğru sonuç veriyor mu?).
+- **Kayıt:** Profiller, ilerleme ve yazılan kodlar tarayıcının `localStorage` alanında tutuluyor.
+- **Bağımlılık yok:** Arayüz düz HTML, CSS ve JavaScript ile yazıldı. Kod renklendirme ve editör de projenin içinde.
 
 ```
-┌──────────────────────────── Tarayıcı ────────────────────────────┐
-│  index.html + style.css                                           │
-│  script.js ── arayüz, merdiven, sayaç, XP motoru, geliştirici paneli │
-│  academy-content.js ── ders notları, bilgi kartları, boss fight'lar │
-│  storage.js ── localStorage durumu (konular, istatistik, aktivite) │
-│  Pyodide (WebAssembly) ── kullanıcı kodunu yerelde çalıştırır      │
-└───────────────────────────────────────────────────────────────────┘
-          ▲ statik dosyalar                  ▲ isteğe bağlı REST API
-   GitHub Pages (docs/)              FastAPI + SQLite (backend/)
+frontend/
+  index.html
+  css/app.css        Tüm stiller (koyu ve açık tema değişkenleri dahil)
+  js/lessons.js      Müfredat: dersler, örnekler, alıştırmalar, testler
+  js/store.js        Profiller, XP, seri ve ilerleme kaydı
+  js/editor.js       Python renklendirici ve kod editörü
+  js/runner.js       Kodu worker'a gönderen, süre sınırı koyan katman
+  js/py-worker.js    Pyodide'ı yükleyen ve kodu çalıştıran Web Worker
+  js/app.js          Sayfalar ve yönlendirme
+docs/                GitHub Pages yayın klasörü (frontend/ kopyası)
+backend/             Önceki sürümden kalan isteğe bağlı FastAPI API'si (yeni arayüz kullanmıyor)
 ```
 
-- Yayındaki sürüm tamamen statiktir: GitHub Pages `docs/` klasörünü sunar ve tüm kullanıcı verisi cihazda kalır.
-- Asıl kaynak `frontend/` klasörüdür; `scripts/sync-docs.ps1` bunu yayın için `docs/` klasörüne kopyalar.
-- FastAPI backend'i aynı veri modelini (konular, XP, seri, aktivite) yerel geliştirme için SQLite'ta tutar.
+## Yerelde çalıştırma
 
----
-
-## Proje Yapısı
-
-```
-frontend/          Kaynak arayüz (HTML, CSS, JS, ders içerikleri)
-docs/              GitHub Pages yayın klasörü (frontend/ kopyası)
-backend/           Yerel geliştirme için FastAPI + SQLite API
-scripts/           Yardımcı betikler (sync-docs.ps1)
-assets/screenshots Bu README'deki ekran görüntüleri
-```
-
----
-
-## Yerelde Çalıştırma
-
-**Statik sürüm (yayındakiyle aynı):**
-
-```powershell
-cd docs
+```bash
+cd frontend
 python -m http.server 8000
 ```
 
-Tarayıcıda [http://127.0.0.1:8000](http://127.0.0.1:8000) adresini açın.
+Sonra tarayıcıda `http://127.0.0.1:8000` adresini aç. Python ilk açılışta internetten (jsDelivr) indirildiği için bağlantı gerekiyor.
 
-**FastAPI backend ile:**
+## Yeni ders eklemek
 
-```powershell
-pip install -r requirements.txt
-cd backend
-python -m uvicorn main:app --reload
+`frontend/js/lessons.js` içinde ilgili bölümün `lessons` dizisine bir nesne eklemek yeterli:
+
+```js
+{
+  id: "yeni-ders",
+  title: "Başlık",
+  summary: "Kısa açıklama",
+  minutes: 7,
+  steps: [{ text: "Açıklama, `kod` ve **kalın** desteklenir.", code: py`print("örnek")` }],
+  exercise: { prompt: "...", starter: py`...`, hint: "...", solution: py`...`, tests: py`assert ...` },
+  quiz: [{ q: "Soru?", options: ["A", "B"], answer: 1, why: "Açıklama" }],
+}
 ```
 
-Tarayıcıda [http://127.0.0.1:8000](http://127.0.0.1:8000) adresini açın.
+Testlerin içinden `cikti` (ekrana yazılanlar), `kod` (yazılan kaynak kod), `yeniden_calistir(degisken=deger)` ve kullanıcının tanımladığı tüm değişkenler kullanılabilir.
 
----
+## Yayına alma
 
-## Yayına Alma
-
-1. Dosyaları `frontend/` klasöründe düzenleyin.
-2. `docs/` klasörüne kopyalayın:
-
-   ```powershell
-   .\scripts\sync-docs.ps1
-   ```
-
-3. `main` dalına commit ve push yapın. GitHub Pages, `main` → `/docs` kaynağından otomatik yayınlar.
-
----
+1. Değişiklikleri `frontend/` klasöründe yap.
+2. `docs/` klasörüne kopyala: Windows'ta `.\scripts\sync-docs.ps1`, macOS/Linux'ta `rm -rf docs/* && cp -r frontend/. docs/`
+3. `main` dalına gönder. GitHub Pages `main` → `/docs` kaynağından otomatik yayınlar.
 
 ## Lisans
 
-[Furkan Enes Kum](https://github.com/furkaneneskum) tarafından geliştirilen kişisel eğitim projesi.
+Kişisel eğitim projesi · [Furkan Enes Kum](https://github.com/furkaneneskum)
