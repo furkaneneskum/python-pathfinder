@@ -812,6 +812,257 @@ svg {
   }
 }
 
+/* ───────────── karşılama ───────────── */
+
+.welcome {
+  --sky: var(--bg);
+  --orb: var(--accent);
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--sky);
+  cursor: pointer;
+  animation: welcome-in 0.35s ease both;
+}
+
+.welcome {
+  color: var(--text);
+}
+
+/* Gece, açık temada da koyu görünür; yazı renklerini de ona göre sabitliyoruz. */
+.welcome[data-period="night"] {
+  --sky: #0a0c14;
+  --orb: #ecebe6;
+  --text: #ecebe6;
+  --muted: #8f959e;
+  --line: #23272d;
+  --line-2: #323840;
+}
+
+.welcome[data-period="morning"] {
+  --sky: color-mix(in srgb, var(--bg) 88%, #ffb36b);
+}
+
+.welcome[data-period="day"] {
+  --sky: color-mix(in srgb, var(--bg) 90%, #6cb6ff);
+}
+
+.welcome[data-period="evening"] {
+  --sky: color-mix(in srgb, var(--bg) 86%, #ff6b4a);
+  --orb: #ff8f6b;
+}
+
+.welcome.is-leaving {
+  animation: welcome-out 0.5s ease forwards;
+}
+
+@keyframes welcome-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes welcome-out {
+  to {
+    opacity: 0;
+    transform: translateY(-24px);
+  }
+}
+
+.welcome-sky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.welcome-horizon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 68%;
+  height: 1px;
+  background: var(--line-2);
+  transform-origin: left;
+  animation: grow 1s ease 0.1s both;
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Güneş ya da ay: günün dilimine göre farklı bir yol izler. */
+.welcome-orb {
+  position: absolute;
+  left: 50%;
+  top: 68%;
+  width: 72px;
+  height: 72px;
+  margin: -36px 0 0 -36px;
+  border-radius: 50%;
+  background: var(--orb);
+  animation: 2.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.welcome[data-period="morning"] .welcome-orb {
+  animation-name: orb-rise;
+}
+
+.welcome[data-period="day"] .welcome-orb {
+  animation-name: orb-high;
+}
+
+.welcome[data-period="evening"] .welcome-orb {
+  animation-name: orb-set;
+}
+
+.welcome[data-period="night"] .welcome-orb {
+  width: 56px;
+  height: 56px;
+  margin: -28px 0 0 -28px;
+  background: transparent;
+  box-shadow: inset -14px -6px 0 0 var(--orb); /* hilal */
+  animation-name: orb-moon;
+}
+
+@keyframes orb-rise {
+  from {
+    transform: translate(-28vw, 8vh);
+  }
+  to {
+    transform: translate(-22vw, -30vh);
+  }
+}
+
+@keyframes orb-high {
+  from {
+    transform: translate(10vw, -30vh);
+  }
+  to {
+    transform: translate(18vw, -46vh);
+  }
+}
+
+@keyframes orb-set {
+  from {
+    transform: translate(18vw, -26vh);
+  }
+  to {
+    transform: translate(26vw, 2vh);
+  }
+}
+
+@keyframes orb-moon {
+  from {
+    opacity: 0;
+    transform: translate(16vw, -24vh) rotate(-30deg);
+  }
+  to {
+    opacity: 1;
+    transform: translate(22vw, -44vh) rotate(-10deg);
+  }
+}
+
+.welcome-orb::after {
+  content: "";
+}
+
+.welcome[data-period="evening"] .welcome-horizon,
+.welcome[data-period="morning"] .welcome-horizon {
+  background: color-mix(in srgb, var(--orb) 60%, var(--line-2));
+}
+
+/* Ufkun altını gökyüzü rengiyle örterek güneşin "batmasını" sağlıyoruz. */
+.welcome-sky::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(68% + 1px);
+  bottom: 0;
+  background: var(--sky);
+}
+
+.welcome-stars i {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  background: #ecebe6;
+  opacity: 0;
+  animation: twinkle 1.6s ease var(--d) infinite alternate;
+}
+
+@keyframes twinkle {
+  to {
+    opacity: 0.8;
+  }
+}
+
+.welcome-text {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 0 24px;
+  text-align: center;
+}
+
+.welcome-clock {
+  color: var(--muted);
+  font: 500 15px var(--mono);
+  letter-spacing: 0.08em;
+  animation: rise 0.5s ease 0.2s both;
+}
+
+.welcome h1 {
+  font-size: clamp(34px, 6vw, 64px);
+  letter-spacing: -0.025em;
+  animation: rise 0.6s ease 0.35s both;
+}
+
+.welcome h1 span {
+  color: var(--accent-text);
+}
+
+.welcome[data-period="night"] h1 span {
+  color: var(--accent);
+}
+
+.welcome-text p {
+  color: var(--muted);
+  font: 15px var(--mono);
+  animation: rise 0.5s ease 0.7s both;
+}
+
+.welcome-bar {
+  position: absolute;
+  left: 50%;
+  bottom: 14%;
+  width: min(240px, 60vw);
+  height: 3px;
+  background: var(--line);
+  transform: translateX(-50%);
+}
+
+.welcome-bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+  animation: fill 2.2s cubic-bezier(0.4, 0, 0.2, 1) 0.3s both;
+}
+
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
 /* ───────────── giriş ekranı ───────────── */
 
 .landing {

@@ -31,7 +31,7 @@ class PythonRunner {
   start() {
     if (this.readyPromise) return this.readyPromise;
     this.setState("loading");
-    this.worker = new Worker("js/py-worker.js?v=3");
+    this.worker = new Worker("js/py-worker.js?v=4");
     this.readyPromise = new Promise((resolve, reject) => {
       this.worker.onmessage = (event) => {
         const msg = event.data;

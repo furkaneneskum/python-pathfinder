@@ -437,6 +437,7 @@ function renderLanding() {
     b.addEventListener("click", () => {
       Store.signIn(b.dataset.id);
       go("#/");
+      playWelcome(Store.current());
     })
   );
   const form = page.querySelector(".signin-form");
@@ -453,6 +454,7 @@ function renderLanding() {
     if (!name) return;
     Store.createProfile(name, color);
     go("#/");
+    playWelcome(Store.current());
   });
   page.querySelector("[data-theme-toggle]").addEventListener("click", () => {
     setTheme(currentTheme() === "dark" ? "light" : "dark");
@@ -496,12 +498,65 @@ function playDemo(root) {
 
 /* ─────────────────────────── Ana sayfa ─────────────────────────── */
 
+// Günün dilimi: karşılama ekranındaki gökyüzü ve selam buna göre seçilir.
+function dayPeriod(hour = new Date().getHours()) {
+  if (hour >= 22 || hour < 5) return "night";
+  if (hour < 12) return "morning";
+  if (hour < 18) return "day";
+  return "evening";
+}
+
 function greeting() {
-  const hour = new Date().getHours();
-  if (hour < 6) return "İyi geceler";
-  if (hour < 12) return "Günaydın";
-  if (hour < 18) return "İyi günler";
-  return "İyi akşamlar";
+  return { night: "İyi geceler", morning: "Günaydın", day: "İyi günler", evening: "İyi akşamlar" }[dayPeriod()];
+}
+
+/*
+ * Giriş sonrası karşılama ekranı.
+ * Saate göre gökyüzü çizilir, selam yazılır, alttaki çizgi dolunca ana sayfaya geçilir.
+ * Bu sırada Python arka planda yüklenmeye başlar. Tıklayınca ya da bir tuşa basınca atlanır.
+ */
+function playWelcome(profile) {
+  const now = new Date();
+  const period = dayPeriod(now.getHours());
+  const clock = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  const next = Store.nextStep();
+  const nextText = !next ? "Tüm yolu bitirdin" : next.kind === "lesson" ? `Sıradaki: ${next.lesson.title}` : `Sıradaki: ${next.unit.challenge.title}`;
+  const stars =
+    period === "night"
+      ? Array.from({ length: 18 }, () => `<i style="left:${Math.random() * 100}%;top:${Math.random() * 60}%;--d:${(Math.random() * 1.5).toFixed(2)}s"></i>`).join("")
+      : "";
+
+  const el = h(`
+    <div class="welcome" data-period="${period}" role="status">
+      <div class="welcome-sky" aria-hidden="true">
+        <div class="welcome-stars">${stars}</div>
+        <span class="welcome-orb"></span>
+        <span class="welcome-horizon"></span>
+      </div>
+      <div class="welcome-text">
+        <span class="welcome-clock">${clock}</span>
+        <h1>${greeting()}, <span>${escapeHtml(profile.name)}</span>.</h1>
+        <p>${escapeHtml(nextText)}</p>
+      </div>
+      <div class="welcome-bar"><span></span></div>
+    </div>`);
+
+  document.querySelectorAll(".welcome").forEach((w) => w.remove());
+  document.body.appendChild(el);
+  runner.start().catch(() => {});
+
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let closed = false;
+  const close = () => {
+    if (closed) return;
+    closed = true;
+    el.classList.add("is-leaving");
+    setTimeout(() => el.remove(), 500);
+    document.removeEventListener("keydown", close);
+  };
+  el.addEventListener("click", close);
+  document.addEventListener("keydown", close);
+  setTimeout(close, reduce ? 1200 : 2600);
 }
 
 function renderHome() {
